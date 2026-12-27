@@ -1,48 +1,35 @@
-# SuperLyricX Plugins Registry
+# SuperLyricX Plugins Organization Hub (`SuperLyricX-Plugins/submission`)
 
-Official community plugin store index for [SuperLyricX](https://github.com/HChenX/SuperLyricX).
+Official community plugin submission & zero-PR automatic index hub for [SuperLyricX](https://github.com/HChenX/SuperLyricX), modeled after `Xposed-Modules-Repo`.
 
 > [!CAUTION]
 > **安全与风险免责声明 / Risk Disclaimer**
 >
-> 本仓库仅作为社区 `.slxp` 插件的索引与自动化格式校验通道。第三方插件包含可执行字节码（其中 `APP_HOOK` / `HYBRID` 插件会在目标音乐应用进程内执行）。
+> 本组织仅提供社区 `.slxp` 插件的独立托管与自动化格式/校验索引通道。第三方插件包含可执行字节码（其中 `APP_HOOK` / `HYBRID` 插件会在用户确认授权后的目标音乐应用进程内执行）。
 > **SuperLyricX 项目组不对第三方插件的安全性、稳定性、隐私行为或合法合规性作任何背书或担保，请用户在安装前自行查阅插件源码仓库并区分风险。**
 > 完整声明请参阅 [DISCLAIMER.md](./DISCLAIMER.md)。
 
-## 商店订阅地址 / Registry URLs
+## 商店订阅地址 / Store Registry URLs
 
-- **GitHub Raw (Default)**: `https://raw.githubusercontent.com/HChenX/SuperLyricX-Plugins/main/index.json`
-- **jsDelivr Mirror**: `https://cdn.jsdelivr.net/gh/HChenX/SuperLyricX-Plugins@main/index.json`
+- **GitHub Raw (Default)**: `https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/index.json`
+- **jsDelivr Mirror**: `https://cdn.jsdelivr.net/gh/SuperLyricX-Plugins/submission@main/index.json`
 
-## 如何上架插件 / How to Submit a Plugin
+## 开发者如何上架与自动更新（完全免 PR）
 
-1. 使用官方模板仓库 [SuperLyricX-Plugin-Template](https://github.com/HChenX/SuperLyricX-Plugin-Template) 开发并发布带有 `.slxp` 附件的 GitHub Release。
-2. Fork 本仓库，在 `plugins/<your.plugin.id>/plugin.json` 下创建描述文件（不要直接修改根目录 `index.json`，该文件由 CI 自动聚合生成）。
-3. 提交 Pull Request。GitHub Actions 将自动执行以下校验：
-   - JSON Schema 与字段合法性校验
-   - 自动下载 `downloadUrl` 对应的 `.slxp` 并核验 `sha256`
-   - 解包校验 `manifest.json` 与 `plugin.json` 完全一致、存在 `classes.dex`、无 Zip-Slip 路径穿越、`apiVersion` 兼容且体积不超过 20 MB
-4. PR 合并至 `main` 后，工作流将自动重建 `index.json` 并同步至 SuperLyricX 客户端插件商店。
+### 1. 首次入驻（仅需申请一次）
+1. 点击本仓库 **Issues -> New issue -> Plugin Submission**，填写你的插件 ID（例如 `com.example.slx.applemusic`）、类型、作用域与 GitHub 用户名。
+2. 管理员审核通过并添加 `approved` 标签后，自动化工作流会：
+   - 在 `SuperLyricX-Plugins` 组织下基于官方模板创建独立仓库 `SuperLyricX-Plugins/<your.plugin.id>`；
+   - 授予你该仓库的 **`maintain`（维护/推送/发版）** 权限，并在 Issue 中通知你。
 
-## `plugin.json` 提交模板
+### 2. 日常开发与零 PR 自动发版
+1. 直接向 `SuperLyricX-Plugins/<your.plugin.id>` 推送代码并打 Tag（例如 `git tag v1.0.0 && git push --tags`）。
+2. 仓库内置的 `.github/workflows/release.yml` 自动编译打包 `.slxp` 并发布为 GitHub Release 附件。
+3. 本仓库的 `sync-index.yml`（每 30 分钟自动巡检，或通过 `repository_dispatch` 秒级触发）会自动抓取组织内所有插件仓库的最新 Release、严格校验 `.slxp` 合法性（`manifest.id == 仓库名`、SHA-256、Zip-Slip、非空作用域等），并自动更新 `index.json` —— **无需提交任何 PR，无需等待人工合并**。
 
-```json
-{
-  "id": "com.example.slx.applemusic",
-  "name": "Apple Music TTML",
-  "version": "1.0.0",
-  "versionCode": 100,
-  "apiVersion": 1,
-  "minHostVersionCode": 100,
-  "kind": "APP_HOOK",
-  "targetPackages": ["com.apple.android.music"],
-  "author": "YourGitHubName",
-  "description": "Extract word-timed TTML lyrics from Apple Music with optional core fallback.",
-  "repoUrl": "https://github.com/YourGitHubName/slx-apple-music",
-  "downloadUrl": "https://github.com/YourGitHubName/slx-apple-music/releases/download/v1.0.0/com.example.slx.applemusic-v1.0.0.slxp",
-  "sha256": "<64-char lowercase hex sha256>",
-  "sizeBytes": 32768,
-  "permissions": ["HOOK_TARGET_APP", "SUBMIT_LYRIC", "CORE_ONLINE_FETCH", "DEXKIT"],
-  "updatedAt": "2026-12-25T00:00:00Z"
-}
-```
+## 组织管理员配置与治理说明
+
+1. 在组织 `SuperLyricX-Plugins` 的 **Settings -> Secrets -> Actions** 中配置名为 `ORG_ADMIN_TOKEN` 的 Fine-Grained PAT（或 GitHub App Token），授予组织下仓库 `Administration: Read & Write`、`Contents: Read & Write`、`Issues: Read & Write` 权限。
+2. **随时管理/下架插件**：
+   - 将违规或失效插件仓库设为 **Archived**、改为 **Private**、添加 topic **`slx-delisted`**，或直接删除仓库；
+   - 下一次 `sync-index.yml` 运行（或手动点击 Actions -> `Sync Organization Plugin Index` -> Run workflow）时，该插件会自动从 `index.json` 中移除。

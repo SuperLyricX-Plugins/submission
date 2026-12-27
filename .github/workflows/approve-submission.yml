@@ -1,0 +1,43 @@
+name: Approve Plugin Submission (IssueOps)
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  onboard:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify approver is repository admin/owner
+        env:
+          GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys, urllib.request
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['REPO']}/collaborators/{os.environ['ACTOR']}/permission",
+              headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"},
+          )
+          with urllib.request.urlopen(req) as r:
+              perm = json.loads(r.read().decode()).get("permission")
+          if perm != "admin":
+              print(f"Actor {os.environ['ACTOR']} lacks admin permission (got {perm})", file=sys.stderr)
+              sys.exit(1)
+          EOF
+      - name: Create plugin repo & invite developer
+        env:
+          ORG_ADMIN_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+          ORG_NAME: ${{ vars.ORG_NAME || 'SuperLyricX-Plugins' }}
+          TEMPLATE_OWNER: ${{ vars.TEMPLATE_OWNER || 'HChenX' }}
+          TEMPLATE_REPO: ${{ vars.TEMPLATE_REPO || 'SuperLyricX-Plugin-Template' }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: python3 scripts/onboard_plugin.py

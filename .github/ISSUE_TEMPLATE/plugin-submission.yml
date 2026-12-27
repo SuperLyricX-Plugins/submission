@@ -1,0 +1,74 @@
+name: Plugin Submission
+description: Request a dedicated plugin repository under the SuperLyricX-Plugins GitHub Organization (one-time onboarding; future updates publish automatically without PRs).
+title: "[Submit] <com.example.slx.plugin>"
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome! Submit this form once to receive your own repository `SuperLyricX-Plugins/<plugin-id>` with `maintain` permissions.
+        Once created, every GitHub Release containing a valid `.slxp` asset is indexed automatically with zero PRs.
+
+  - type: input
+    id: plugin_id
+    attributes:
+      label: Plugin ID (Repository Name)
+      description: Must match `manifest.json` `id` (lowercase reverse-DNS, e.g. `com.example.slx.applemusic`).
+      placeholder: com.example.slx.applemusic
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: Plugin Display Name
+      placeholder: Apple Music TTML Lyrics
+    validations:
+      required: true
+
+  - type: dropdown
+    id: plugin_kind
+    attributes:
+      label: Plugin Kind
+      options:
+        - APP_HOOK
+        - RESOLVER
+        - HYBRID
+    validations:
+      required: true
+
+  - type: input
+    id: target_packages
+    attributes:
+      label: Declared Target Scopes (comma-separated)
+      description: "Concrete package names for APP_HOOK/HYBRID (e.g. `com.apple.android.music`), or `*` / package list for RESOLVER."
+      placeholder: com.apple.android.music
+    validations:
+      required: true
+
+  - type: input
+    id: developer_github
+    attributes:
+      label: Developer GitHub Username
+      description: GitHub account to receive `maintain` permission on `SuperLyricX-Plugins/<plugin-id>`.
+      placeholder: YourGitHubUsername
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Brief Description
+      description: Explain what this plugin does and how it interacts with SuperLyricX.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Rules & Risk Acknowledgement
+      options:
+        - label: I confirm my plugin will use HookTool 4.0 / SuperLyricX plugin-api cleanly without directly accessing SuperLyricApi v3/v4, and will remain open source inside the organization repository.
+          required: true
+        - label: I understand organization owners retain administrative authority to archive or delist repositories that violate safety or open-source policies.
+          required: true
