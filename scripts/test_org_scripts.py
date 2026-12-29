@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 HChenX
+#
+# Licensed under the MIT License. See LICENSE in the project root for details.
+#
+# SPDX-License-Identifier: MIT
 """Unit tests for IssueOps onboarding parser & Zero-PR organization index crawler."""
 
 import hashlib

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 HChenX
+#
+# Licensed under the MIT License. See LICENSE in the project root for details.
+#
+# SPDX-License-Identifier: MIT
 """Zero-PR Organization crawler: scans SuperLyricX-Plugins org repos' latest Releases -> index.json."""
 
 import datetime

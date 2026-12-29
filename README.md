@@ -33,3 +33,9 @@ Official community plugin submission & zero-PR automatic index hub for [SuperLyr
 2. **随时管理/下架插件**：
    - 将违规或失效插件仓库设为 **Archived**、改为 **Private**、添加 topic **`slx-delisted`**，或直接删除仓库；
    - 下一次 `sync-index.yml` 运行（或手动点击 Actions -> `Sync Organization Plugin Index` -> Run workflow）时，该插件会自动从 `index.json` 中移除。
+
+## 开源协议 / License
+
+- 本 Hub 仓库（自动化脚本、工作流与商店索引元数据 `index.json`）采用 **[MIT License](./LICENSE)** 开源。
+- 组织内各独立插件仓库（`SuperLyricX-Plugins/<plugin-id>`）由对应作者自行选择并维护各自的开源协议。
+- 仓库内置自动版权头脚本：`python scripts/license_headers.py --apply`（自动补齐）与 `python scripts/license_headers.py --check`（CI 自动校验）。

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 HChenX
+#
+# Licensed under the MIT License. See LICENSE in the project root for details.
+#
+# SPDX-License-Identifier: MIT
 """IssueOps onboarding script: creates Org/<plugin-id> from template and grants developer maintain access."""
 
 import json
