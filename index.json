@@ -1,9 +1,63 @@
 {
   "schemaVersion": 1,
   "organization": "SuperLyricX-Plugins",
-  "generatedAt": "2026-12-29T16:43:12Z",
+  "generatedAt": "2026-12-29T17:39:49Z",
   "disclaimer": "All third-party plugins execute third-party code outside SuperLyricX core control. Inspect source repositories and assess risks yourself before installing.",
   "plugins": [
+    {
+      "id": "hk.uwu.slx.applemusic",
+      "name": "Apple Music",
+      "version": "1.0.1",
+      "versionCode": 101,
+      "apiVersion": 1,
+      "minHostVersionCode": 100,
+      "kind": "APP_HOOK",
+      "targetPackages": [
+        "com.apple.android.music"
+      ],
+      "author": "AnserJim",
+      "description": "通过Hook的方式为SuperLyricX 提供 Apple Music 的歌词",
+      "permissions": [
+        "HOOK_TARGET_APP",
+        "SUBMIT_LYRIC",
+        "DEXKIT"
+      ],
+      "sha256": "73133bf196596cc33af009fd58c21d76e08e7e226e55522863273631bd1b8347",
+      "sizeBytes": 45509,
+      "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/hk.uwu.slx.applemusic.png",
+      "repoUrl": "https://github.com/SuperLyricX-Plugins/hk.uwu.slx.applemusic",
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/hk.uwu.slx.applemusic/releases/download/v1.0.1/hk.uwu.slx.applemusic-v1.0.1.slxp",
+      "updatedAt": "2026-12-29T17:13:33Z",
+      "assetId": 966393838,
+      "stars": 0
+    },
+    {
+      "id": "io.github.whitemoon319.slx.yinli",
+      "name": "QQ 音乐本地歌词（音璃）",
+      "version": "1.0.1",
+      "versionCode": 101,
+      "apiVersion": 1,
+      "minHostVersionCode": 100,
+      "kind": "HYBRID",
+      "targetPackages": [
+        "com.tencent.qqmusic"
+      ],
+      "author": "WhiteMoon319",
+      "description": "适用于 QQ 音乐 App（com.tencent.qqmusic）的 SuperLyricX 歌词插件：读取 QQ 音乐已加载的逐行/逐字歌词并交给 SuperLyricX 显示，默认不联网。需安装并播放 QQ 音乐，不是独立播放器。",
+      "permissions": [
+        "HOOK_TARGET_APP",
+        "SUBMIT_LYRIC",
+        "READ_LOCAL_FILES"
+      ],
+      "sha256": "a8590bf8bfe9bcd4aea56ae7f82687c79d3c05d7681031e847f26b46957c351c",
+      "sizeBytes": 54823,
+      "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/io.github.whitemoon319.slx.yinli.png",
+      "repoUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli",
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli/releases/download/v1.0.1/io.github.whitemoon319.slx.yinli-v1.0.1.slxp",
+      "updatedAt": "2026-12-29T17:04:31Z",
+      "assetId": 966350457,
+      "stars": 0
+    },
     {
       "id": "com.yz.slx.saltplayer",
       "name": "椒盐音乐 (Salt Player)",
@@ -59,33 +113,6 @@
       "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian/releases/download/v1.1.0/com.hchen.slx.bodian-v1.1.0.slxp",
       "updatedAt": "2026-12-29T14:55:35Z",
       "assetId": 965699889,
-      "stars": 0
-    },
-    {
-      "id": "io.github.whitemoon319.slx.yinli",
-      "name": "音璃 · QQ 音乐本地歌词",
-      "version": "1.0.0",
-      "versionCode": 100,
-      "apiVersion": 1,
-      "minHostVersionCode": 100,
-      "kind": "HYBRID",
-      "targetPackages": [
-        "com.tencent.qqmusic"
-      ],
-      "author": "WhiteMoon319",
-      "description": "复用 QQ 音乐已加载的逐行或逐字歌词。默认缺词时保持空白，可选超时后交给 SuperLyricX 在线匹配。插件本身不联网。",
-      "permissions": [
-        "HOOK_TARGET_APP",
-        "SUBMIT_LYRIC",
-        "READ_LOCAL_FILES"
-      ],
-      "sha256": "e1c540322cd5fbcf360dcfadc24861ece111ab14d471378eaf18ed5848a81593",
-      "sizeBytes": 54785,
-      "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/io.github.whitemoon319.slx.yinli.png",
-      "repoUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli",
-      "downloadUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli/releases/download/v1.0.0/io.github.whitemoon319.slx.yinli-v1.0.0.slxp",
-      "updatedAt": "2026-12-29T15:26:36Z",
-      "assetId": 965862076,
       "stars": 0
     }
   ]
