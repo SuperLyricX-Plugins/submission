@@ -1,7 +1,37 @@
 {
   "schemaVersion": 1,
   "organization": "SuperLyricX-Plugins",
-  "generatedAt": "2026-12-29T09:50:20Z",
+  "generatedAt": "2026-12-29T10:53:19Z",
   "disclaimer": "All third-party plugins execute third-party code outside SuperLyricX core control. Inspect source repositories and assess risks yourself before installing.",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "com.hchen.slx.bodian",
+      "name": "波点音乐 (Bodian)",
+      "version": "1.0.0",
+      "versionCode": 100,
+      "apiVersion": 1,
+      "minHostVersionCode": 100,
+      "kind": "HYBRID",
+      "targetPackages": [
+        "cn.wenyu.bodian"
+      ],
+      "author": "HChenX",
+      "description": "通过 Hook 波点音乐本地歌词缓存提供逐字/译文歌词，并完整演示 SuperLyricX HYBRID 插件 API。",
+      "permissions": [
+        "HOOK_TARGET_APP",
+        "SUBMIT_LYRIC",
+        "CORE_ONLINE_FETCH",
+        "DEXKIT",
+        "READ_LOCAL_FILES"
+      ],
+      "sha256": "e0da6de06c7efbcac5c4564a52231ad3f9c178e54d25c4fe0e6f69fd5b9e253b",
+      "sizeBytes": 53156,
+      "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/com.hchen.slx.bodian.png",
+      "repoUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian",
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian/releases/download/v1.0.0/com.hchen.slx.bodian-v1.0.0.slxp",
+      "updatedAt": "2026-12-29T10:48:40Z",
+      "assetId": 964502842,
+      "stars": 0
+    }
+  ]
 }
