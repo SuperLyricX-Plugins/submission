@@ -1,19 +1,22 @@
-name: Plugin Submission
-description: Request a dedicated plugin repository under the SuperLyricX-Plugins GitHub Organization (one-time onboarding; future updates publish automatically without PRs).
+name: 插件入驻申请 / Plugin Submission
+description: 申请在 SuperLyricX-Plugins 组织下创建独立插件仓库（仅需申请一次，后续发版免 PR 自动上架商店）/ Request a dedicated plugin repository under SuperLyricX-Plugins (one-time onboarding; future releases publish automatically).
 title: "[Submit] <com.example.slx.plugin>"
 labels: ["submission"]
 body:
   - type: markdown
     attributes:
       value: |
-        Welcome! Submit this form once to receive your own repository `SuperLyricX-Plugins/<plugin-id>` with `maintain` permissions.
-        Once created, every GitHub Release containing a valid `.slxp` asset is indexed automatically with zero PRs.
+        欢迎入驻 **SuperLyricX-Plugins**！
+        提交一次本申请单并通过审核后，系统将为你自动创建独立仓库 `SuperLyricX-Plugins/<plugin-id>` 并授予 **`maintain`** 权限。
+        此后你只需向自己的仓库推送代码并发布包含合法 `.slxp` 附件的 GitHub Release，商店索引将**全自动校验并上架（免 PR）**。
+
+        *Welcome! Submit this form once to receive your own repository `SuperLyricX-Plugins/<plugin-id>` with `maintain` permissions. Every GitHub Release containing a valid `.slxp` asset is indexed automatically with zero PRs.*
 
   - type: input
     id: plugin_id
     attributes:
-      label: Plugin ID (Repository Name)
-      description: Must match `manifest.json` `id` (lowercase reverse-DNS, e.g. `com.example.slx.applemusic`).
+      label: 插件 ID（仓库名）/ Plugin ID (Repository Name)
+      description: 必须与 `slxp-plugin-manifest.json` 中的 `id` 完全一致（小写反域名格式，例如 `com.example.slx.applemusic`）。/ Must match `manifest.json` `id` (lowercase reverse-DNS).
       placeholder: com.example.slx.applemusic
     validations:
       required: true
@@ -21,15 +24,17 @@ body:
   - type: input
     id: plugin_name
     attributes:
-      label: Plugin Display Name
-      placeholder: Apple Music TTML Lyrics
+      label: 插件显示名称 / Plugin Display Name
+      description: 展示在 SuperLyricX 插件商店与已安装列表中的名称。/ Display name shown in the SuperLyricX plugin store and installed list.
+      placeholder: 波点音乐 (Bodian) / Apple Music TTML Lyrics
     validations:
       required: true
 
   - type: dropdown
     id: plugin_kind
     attributes:
-      label: Plugin Kind
+      label: 插件类型 / Plugin Kind
+      description: "`APP_HOOK` 仅注入目标音乐 App；`RESOLVER` 运行在隔离 `:plugin` 进程；`HYBRID` 两者结合。/ `APP_HOOK` hooks target apps; `RESOLVER` runs in `:plugin`; `HYBRID` combines both."
       options:
         - APP_HOOK
         - RESOLVER
@@ -40,17 +45,17 @@ body:
   - type: input
     id: target_packages
     attributes:
-      label: Declared Target Scopes (comma-separated)
-      description: "Concrete package names for APP_HOOK/HYBRID (e.g. `com.apple.android.music`), or `*` / package list for RESOLVER."
-      placeholder: com.apple.android.music
+      label: 目标作用域（包名，逗号分隔）/ Declared Target Scopes (comma-separated)
+      description: "`APP_HOOK`/`HYBRID` 必须填写具体的音乐应用包名（例如 `cn.wenyu.bodian`）；`RESOLVER` 可填写具体包名或 `*`。/ Concrete package names for `APP_HOOK`/`HYBRID`, or `*` / package list for `RESOLVER`."
+      placeholder: cn.wenyu.bodian
     validations:
       required: true
 
   - type: input
     id: developer_github
     attributes:
-      label: Developer GitHub Username
-      description: GitHub account to receive `maintain` permission on `SuperLyricX-Plugins/<plugin-id>`.
+      label: 开发者 GitHub 用户名 / Developer GitHub Username
+      description: 将获得 `SuperLyricX-Plugins/<plugin-id>` 仓库 `maintain` 权限的 GitHub 账号。/ GitHub account to receive `maintain` permission on the created repository.
       placeholder: YourGitHubUsername
     validations:
       required: true
@@ -58,17 +63,17 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: Brief Description
-      description: Explain what this plugin does and how it interacts with SuperLyricX.
+      label: 插件简介 / Brief Description
+      description: 简要说明插件的功能、歌词获取方式（如本地缓存 Hook / API 解析）以及与 SuperLyricX 的交互方式。/ Explain what this plugin does and how it interacts with SuperLyricX.
     validations:
       required: true
 
   - type: checkboxes
     id: agreement
     attributes:
-      label: Rules & Risk Acknowledgement
+      label: 规范与风险确认 / Rules & Risk Acknowledgement
       options:
-        - label: I confirm my plugin will use HookTool 4.0 / SuperLyricX plugin-api cleanly without directly accessing SuperLyricApi v3/v4, and will remain open source inside the organization repository.
+        - label: 我确认插件仅规范使用 HookTool 4.0 / SuperLyricX plugin-api，不绕过限制直接访问 SuperLyricApi v3/v4，并在组织仓库中保持开源。/ I confirm my plugin uses HookTool 4.0 / SuperLyricX plugin-api cleanly without accessing SuperLyricApi v3/v4 directly, and stays open source.
           required: true
-        - label: I understand organization owners retain administrative authority to archive or delist repositories that violate safety or open-source policies.
+        - label: 我理解并同意组织管理员对存在安全、隐私或合规风险的插件仓库保留归档、下架或移除权限。/ I understand organization owners retain administrative authority to archive or delist repositories that violate safety or open-source policies.
           required: true

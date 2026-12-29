@@ -38,14 +38,61 @@ def parse_issue_form(body: str) -> dict[str, str]:
     return fields
 
 
+def _first_field(fields: dict[str, str], keys: tuple[str, ...], default: str = "") -> str:
+    for key in keys:
+        val = fields.get(key)
+        if val is not None and val.strip():
+            return val.strip()
+    return default
+
+
 def extract_submission(body: str, fallback_user: str) -> dict[str, str]:
     fields = parse_issue_form(body)
-    plugin_id = fields.get("Plugin ID (Repository Name)", "").strip().strip("`")
-    plugin_name = fields.get("Plugin Display Name", "").strip()
-    plugin_kind = fields.get("Plugin Kind", "RESOLVER").strip().upper()
-    targets = fields.get("Declared Target Scopes (comma-separated)", "").strip()
-    dev_user = fields.get("Developer GitHub Username", fallback_user).strip().lstrip("@")
-    description = fields.get("Brief Description", "").strip().splitlines()[0] if fields.get("Brief Description") else ""
+    plugin_id = _first_field(
+        fields,
+        (
+            "插件 ID（仓库名）/ Plugin ID (Repository Name)",
+            "Plugin ID (Repository Name)",
+        ),
+    ).strip("`")
+    plugin_name = _first_field(
+        fields,
+        (
+            "插件显示名称 / Plugin Display Name",
+            "Plugin Display Name",
+        ),
+    )
+    plugin_kind = _first_field(
+        fields,
+        (
+            "插件类型 / Plugin Kind",
+            "Plugin Kind",
+        ),
+        default="RESOLVER",
+    ).upper()
+    targets = _first_field(
+        fields,
+        (
+            "目标作用域（包名，逗号分隔）/ Declared Target Scopes (comma-separated)",
+            "Declared Target Scopes (comma-separated)",
+        ),
+    )
+    dev_user = _first_field(
+        fields,
+        (
+            "开发者 GitHub 用户名 / Developer GitHub Username",
+            "Developer GitHub Username",
+        ),
+        default=fallback_user,
+    ).lstrip("@")
+    raw_desc = _first_field(
+        fields,
+        (
+            "插件简介 / Brief Description",
+            "Brief Description",
+        ),
+    )
+    description = raw_desc.splitlines()[0].strip() if raw_desc else ""
 
     if not PLUGIN_ID_RE.match(plugin_id) or plugin_id.lower() in RESERVED_REPOS:
         raise ValueError(f"Invalid or reserved Plugin ID: '{plugin_id}'")

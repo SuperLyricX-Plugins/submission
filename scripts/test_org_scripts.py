@@ -9,6 +9,8 @@
 import hashlib
 import io
 import json
+import pathlib
+import tempfile
 import unittest
 import zipfile
 
@@ -16,16 +18,28 @@ import onboard_plugin
 import sync_org_index
 
 
-def make_slxp(manifest: dict, dex: bytes = b"dex\n035\x00") -> bytes:
+MINIMAL_PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01"
+    b"\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+
+def make_slxp(manifest: dict, dex: bytes = b"dex\n035\x00", icon: tuple[str, bytes] | None = None) -> bytes:
     m_bytes = json.dumps(manifest).encode("utf-8")
-    sums = (
-        f"{hashlib.sha256(m_bytes).hexdigest()}  manifest.json\n"
-        f"{hashlib.sha256(dex).hexdigest()}  classes.dex\n"
-    ).encode("utf-8")
+    sum_lines = [
+        f"{hashlib.sha256(m_bytes).hexdigest()}  manifest.json",
+        f"{hashlib.sha256(dex).hexdigest()}  classes.dex",
+    ]
+    if icon is not None:
+        sum_lines.append(f"{hashlib.sha256(icon[1]).hexdigest()}  {icon[0]}")
+    sums = ("\n".join(sum_lines) + "\n").encode("utf-8")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("manifest.json", m_bytes)
         zf.writestr("classes.dex", dex)
+        if icon is not None:
+            zf.writestr(icon[0], icon[1])
         zf.writestr("META-INF/SHA256SUMS", sums)
     return buf.getvalue()
 
@@ -62,6 +76,40 @@ Extracts TTML lyrics cleanly.
         self.assertEqual("com.example.slx.applemusic", sub["plugin_id"])
         self.assertEqual("MusicDev", sub["developer"])
         self.assertEqual("APP_HOOK", sub["plugin_kind"])
+
+    def test_issue_form_parsing_supports_bilingual_zh_en_labels(self):
+        body = """
+### 插件 ID（仓库名）/ Plugin ID (Repository Name)
+
+`com.hchen.slx.bodian`
+
+### 插件显示名称 / Plugin Display Name
+
+波点音乐 (Bodian)
+
+### 插件类型 / Plugin Kind
+
+HYBRID
+
+### 目标作用域（包名，逗号分隔）/ Declared Target Scopes (comma-separated)
+
+cn.wenyu.bodian
+
+### 开发者 GitHub 用户名 / Developer GitHub Username
+
+@HChenX
+
+### 插件简介 / Brief Description
+
+通过 Hook 波点音乐本地歌词缓存提供逐字/译文歌词。
+"""
+        sub = onboard_plugin.extract_submission(body, "fallback")
+        self.assertEqual("com.hchen.slx.bodian", sub["plugin_id"])
+        self.assertEqual("波点音乐 (Bodian)", sub["plugin_name"])
+        self.assertEqual("HYBRID", sub["plugin_kind"])
+        self.assertEqual("cn.wenyu.bodian", sub["targets"])
+        self.assertEqual("HChenX", sub["developer"])
+        self.assertEqual("通过 Hook 波点音乐本地歌词缓存提供逐字/译文歌词。", sub["description"])
 
     def test_sync_org_index_validates_delists_and_blocks_id_spoofing(self):
         good_slxp = make_slxp({
@@ -123,6 +171,67 @@ Extracts TTML lyrics cleanly.
         self.assertEqual("com.example.slx.applemusic", result[0]["id"])
         self.assertEqual(42, result[0]["stars"])
         self.assertEqual(hashlib.sha256(good_slxp).hexdigest(), result[0]["sha256"])
+
+    def test_sync_org_index_extracts_valid_icon_cleans_stale_and_rejects_bad_icon(self):
+        bodian_manifest = {
+            "schemaVersion": 1,
+            "id": "com.hchen.slx.bodian",
+            "name": "Bodian Music",
+            "version": "1.0.0",
+            "versionCode": 100,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "HYBRID",
+            "targetPackages": ["cn.wenyu.bodian"],
+            "author": "HChenX",
+        }
+        good_icon_slxp = make_slxp(bodian_manifest, icon=("icon.png", MINIMAL_PNG))
+        bad_icon_slxp = make_slxp(bodian_manifest, icon=("icon.png", b"not-a-valid-png"))
+        _, bad_err = sync_org_index.validate_slxp_bytes(bad_icon_slxp, expected_repo_id="com.hchen.slx.bodian")
+        self.assertIsNotNone(bad_err)
+
+        repos = [{
+            "name": "com.hchen.slx.bodian",
+            "archived": False,
+            "private": False,
+            "topics": ["superlyricx-plugin"],
+            "html_url": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian",
+            "stargazers_count": 7,
+        }]
+        releases_map = {
+            "com.hchen.slx.bodian": [{
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-29T00:00:00Z",
+                "assets": [{
+                    "id": 303,
+                    "name": "com.hchen.slx.bodian-v1.0.0.slxp",
+                    "browser_download_url": "https://dl/bodian.slxp",
+                    "updated_at": "2026-12-29T00:00:00Z",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            icons_dir = pathlib.Path(tmp) / "icons"
+            icons_dir.mkdir()
+            stale = icons_dir / "com.old.delisted.png"
+            stale.write_bytes(MINIMAL_PNG)
+
+            result = sync_org_index.build_org_index(
+                repos=repos,
+                previous_by_id={},
+                fetch_releases_fn=lambda n: releases_map.get(n, []),
+                download_asset_fn=lambda _u: good_icon_slxp,
+                icons_dir=icons_dir,
+            )
+            self.assertEqual(1, len(result))
+            self.assertEqual(
+                "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/com.hchen.slx.bodian.png",
+                result[0]["iconUrl"],
+            )
+            self.assertTrue((icons_dir / "com.hchen.slx.bodian.png").is_file())
+            self.assertFalse(stale.exists())
 
 
 if __name__ == "__main__":

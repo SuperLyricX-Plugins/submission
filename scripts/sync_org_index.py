@@ -19,6 +19,7 @@ import urllib.request
 import zipfile
 
 MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
+MAX_ICON_BYTES = 256 * 1024
 MAX_API_VERSION = 1
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 ALLOWED_KINDS = {"APP_HOOK", "RESOLVER", "HYBRID"}
@@ -36,10 +37,20 @@ def is_safe_zip_path(name: str) -> bool:
     return all(part not in ("..", ".") for part in name.split("/"))
 
 
+def detect_icon_ext(icon_bytes: bytes) -> str | None:
+    if len(icon_bytes) >= 8 and icon_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if len(icon_bytes) >= 12 and icon_bytes[:4] == b"RIFF" and icon_bytes[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
 def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None, str | None]:
     if not raw or len(raw) > MAX_ARCHIVE_BYTES:
         return None, f"archive size invalid ({len(raw)} bytes)"
     archive_sha = hashlib.sha256(raw).hexdigest()
+    icon_bytes: bytes | None = None
+    icon_ext: str | None = None
 
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
@@ -70,6 +81,18 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
                     if act_hash != exp_hash:
                         return None, f"checksum mismatch for {entry_path}"
 
+            for candidate_icon in ("icon.webp", "icon.png"):
+                if candidate_icon in names:
+                    raw_icon = zf.read(candidate_icon)
+                    if len(raw_icon) > MAX_ICON_BYTES:
+                        return None, f"icon exceeds {MAX_ICON_BYTES // 1024} KB limit"
+                    detected = detect_icon_ext(raw_icon)
+                    if not detected:
+                        return None, f"invalid icon format in {candidate_icon}"
+                    icon_bytes = raw_icon
+                    icon_ext = detected
+                    break
+
             manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
     except Exception as exc:
         return None, f"zip/manifest error: {exc}"
@@ -96,7 +119,7 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
         if not concrete or any(t in ("android", "system", "com.hchen.superlyricx") for t in concrete):
             return None, "APP_HOOK/HYBRID plugin must declare valid concrete targetPackages"
 
-    return {
+    result = {
         "id": pid,
         "name": str(manifest.get("name", pid)).strip(),
         "version": str(manifest.get("version", "1.0.0")).strip(),
@@ -110,7 +133,11 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
         "permissions": [str(p).strip() for p in manifest.get("permissions", []) if str(p).strip()],
         "sha256": archive_sha,
         "sizeBytes": len(raw),
-    }, None
+    }
+    if icon_bytes is not None and icon_ext is not None:
+        result["_iconBytes"] = icon_bytes
+        result["_iconExt"] = icon_ext
+    return result, None
 
 
 def gh_get_json(url: str, token: str | None) -> object:
@@ -140,8 +167,11 @@ def build_org_index(
     previous_by_id: dict[str, dict],
     fetch_releases_fn,
     download_asset_fn,
+    icons_dir: pathlib.Path | None = None,
+    org: str = "SuperLyricX-Plugins",
 ) -> list[dict]:
     plugins: list[dict] = []
+    active_icon_files: set[str] = set()
 
     for repo in repos:
         name = repo.get("name", "")
@@ -177,6 +207,9 @@ def build_org_index(
             # Incremental cache hit: keep verified entry without re-downloading
             entry = dict(prev)
             entry["stars"] = int(repo.get("stargazers_count", prev.get("stars", 0)))
+            prev_icon_url = str(entry.get("iconUrl", ""))
+            if prev_icon_url:
+                active_icon_files.add(prev_icon_url.rsplit("/", 1)[-1])
             plugins.append(entry)
             continue
 
@@ -190,8 +223,23 @@ def build_org_index(
         if err or not validated:
             print(f"WARN: Skipping invalid release for {name}: {err}", file=sys.stderr)
             if prev:
+                prev_icon_url = str(prev.get("iconUrl", ""))
+                if prev_icon_url:
+                    active_icon_files.add(prev_icon_url.rsplit("/", 1)[-1])
                 plugins.append(prev)
             continue
+
+        icon_bytes = validated.pop("_iconBytes", None)
+        icon_ext = validated.pop("_iconExt", None)
+        if isinstance(icon_bytes, (bytes, bytearray)) and isinstance(icon_ext, str):
+            icon_filename = f"{name}.{icon_ext}"
+            active_icon_files.add(icon_filename)
+            if icons_dir is not None:
+                icons_dir.mkdir(parents=True, exist_ok=True)
+                (icons_dir / icon_filename).write_bytes(icon_bytes)
+            validated["iconUrl"] = (
+                f"https://raw.githubusercontent.com/{org}/submission/main/icons/{icon_filename}"
+            )
 
         validated["repoUrl"] = repo.get("html_url", f"https://github.com/{repo.get('full_name', name)}")
         validated["downloadUrl"] = download_url
@@ -201,6 +249,11 @@ def build_org_index(
         if not validated["author"]:
             validated["author"] = (chosen_release.get("author") or {}).get("login", "")
         plugins.append(validated)
+
+    if icons_dir is not None and icons_dir.is_dir():
+        for existing in icons_dir.iterdir():
+            if existing.is_file() and existing.name not in active_icon_files:
+                existing.unlink(missing_ok=True)
 
     plugins.sort(key=lambda p: (p.get("name", "").lower(), p.get("id", "")))
     return plugins
@@ -256,6 +309,8 @@ def main() -> int:
         previous_by_id=previous_by_id,
         fetch_releases_fn=fetch_releases,
         download_asset_fn=lambda url: download_bytes(url, token),
+        icons_dir=root / "icons",
+        org=org,
     )
 
     out = {
