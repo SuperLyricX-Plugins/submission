@@ -32,4 +32,10 @@ jobs:
             git add -A index.json icons
             git commit -m "chore(index): auto-sync organization plugin releases"
             git push
+            curl -fsSL "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/index.json" >/dev/null || true
+            if [ -d icons ]; then
+              for f in icons/*; do
+                [ -f "$f" ] && curl -fsSL "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${f}" >/dev/null || true
+              done
+            fi
           fi
