@@ -23,6 +23,7 @@ MAX_ICON_BYTES = 256 * 1024
 MAX_API_VERSION = 1
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 ALLOWED_KINDS = {"APP_HOOK", "RESOLVER", "HYBRID"}
+HOOK_ONLY_PERMISSIONS = {"HOOK_TARGET_APP", "DEXKIT"}
 META_REPOS = {"submission", "plugins", ".github", "template", "superlyricx-plugin-template"}
 DELISTED_TOPIC = "slx-delisted"
 DISCLAIMER = (
@@ -119,6 +120,22 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
         if not concrete or any(t in ("android", "system", "com.hchen.superlyricx") for t in concrete):
             return None, "APP_HOOK/HYBRID plugin must declare valid concrete targetPackages"
 
+    entries = manifest.get("entries") or {}
+    if not isinstance(entries, dict):
+        return None, "manifest.entries must be an object"
+    perms = [str(p).strip() for p in manifest.get("permissions", []) if str(p).strip()]
+    if kind == "RESOLVER":
+        if str(entries.get("appHook", "")).strip():
+            return None, "RESOLVER plugin must not declare entries.appHook"
+        if manifest.get("appHookPolicy") is not None:
+            return None, "RESOLVER plugin must not declare appHookPolicy"
+        forbidden_perms = [p for p in perms if p.upper() in HOOK_ONLY_PERMISSIONS]
+        if forbidden_perms:
+            return None, f"RESOLVER plugin cannot request hook-only permissions: {', '.join(forbidden_perms)}"
+    if kind == "APP_HOOK":
+        if str(entries.get("resolver", "")).strip():
+            return None, "APP_HOOK plugin must not declare entries.resolver"
+
     result = {
         "id": pid,
         "name": str(manifest.get("name", pid)).strip(),
@@ -130,7 +147,7 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
         "targetPackages": targets,
         "author": str(manifest.get("author", "")).strip(),
         "description": str(manifest.get("description", "")).strip(),
-        "permissions": [str(p).strip() for p in manifest.get("permissions", []) if str(p).strip()],
+        "permissions": perms,
         "sha256": archive_sha,
         "sizeBytes": len(raw),
     }

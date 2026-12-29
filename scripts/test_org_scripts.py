@@ -233,6 +233,71 @@ cn.wenyu.bodian
             self.assertTrue((icons_dir / "com.hchen.slx.bodian.png").is_file())
             self.assertFalse(stale.exists())
 
+    def test_validate_slxp_enforces_strict_kind_boundaries(self):
+        resolver_with_hook_perm = make_slxp({
+            "schemaVersion": 1,
+            "id": "com.demo.badresolver",
+            "name": "Bad Resolver",
+            "version": "1.0.0",
+            "versionCode": 100,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "RESOLVER",
+            "targetPackages": ["*"],
+            "entries": {"resolver": "com.demo.badresolver.Res"},
+            "permissions": ["HOOK_TARGET_APP"],
+        })
+        _, err1 = sync_org_index.validate_slxp_bytes(resolver_with_hook_perm, "com.demo.badresolver")
+        self.assertIsNotNone(err1)
+
+        resolver_with_hook_entry = make_slxp({
+            "schemaVersion": 1,
+            "id": "com.demo.badresolver2",
+            "name": "Bad Resolver 2",
+            "version": "1.0.0",
+            "versionCode": 100,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "RESOLVER",
+            "targetPackages": ["*"],
+            "entries": {"resolver": "com.demo.badresolver2.Res", "appHook": "com.demo.badresolver2.Hook"},
+        })
+        _, err2 = sync_org_index.validate_slxp_bytes(resolver_with_hook_entry, "com.demo.badresolver2")
+        self.assertIsNotNone(err2)
+
+        hook_with_resolver_entry = make_slxp({
+            "schemaVersion": 1,
+            "id": "com.demo.badhook",
+            "name": "Bad Hook",
+            "version": "1.0.0",
+            "versionCode": 100,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "APP_HOOK",
+            "targetPackages": ["cn.wenyu.bodian"],
+            "entries": {"appHook": "com.demo.badhook.Hook", "resolver": "com.demo.badhook.Res"},
+        })
+        _, err3 = sync_org_index.validate_slxp_bytes(hook_with_resolver_entry, "com.demo.badhook")
+        self.assertIsNotNone(err3)
+
+        valid_pure_hook = make_slxp({
+            "schemaVersion": 1,
+            "id": "com.hchen.slx.bodian",
+            "name": "Bodian",
+            "version": "1.1.0",
+            "versionCode": 110,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "APP_HOOK",
+            "targetPackages": ["cn.wenyu.bodian"],
+            "entries": {"appHook": "com.hchen.slx.bodian.BodianAppHookPlugin"},
+            "appHookPolicy": {"holdOnTrackSwitch": True, "holdTimeoutMs": 3000, "timeoutPolicy": "FALLBACK_TO_CORE"},
+            "permissions": ["HOOK_TARGET_APP", "SUBMIT_LYRIC", "DEXKIT"],
+        })
+        parsed, err4 = sync_org_index.validate_slxp_bytes(valid_pure_hook, "com.hchen.slx.bodian")
+        self.assertIsNone(err4)
+        self.assertEqual("APP_HOOK", parsed["kind"])
+
 
 if __name__ == "__main__":
     unittest.main()
