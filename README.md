@@ -12,7 +12,8 @@ Official community plugin submission & zero-PR automatic index hub for [SuperLyr
 ## 商店订阅地址 / Store Registry URLs
 
 - **GitHub Raw (Default)**: `https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/index.json`
-- **jsDelivr Mirror**: `https://cdn.jsdelivr.net/gh/SuperLyricX-Plugins/submission@main/index.json`
+- **GitHub Pages (Primary Mirror)**: `https://superlyricx-plugins.github.io/submission/index.json`
+- **jsDelivr Mirror (Fallback)**: `https://cdn.jsdelivr.net/gh/SuperLyricX-Plugins/submission@main/index.json`
 
 ## 开发者如何上架与自动更新（完全免 PR）
 
