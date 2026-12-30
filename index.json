@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "organization": "SuperLyricX-Plugins",
-  "generatedAt": "2026-12-30T11:57:53Z",
+  "generatedAt": "2026-12-30T12:23:59Z",
   "disclaimer": "All third-party plugins execute third-party code outside SuperLyricX core control. Inspect source repositories and assess risks yourself before installing.",
   "plugins": [
     {
@@ -116,8 +116,8 @@
     {
       "id": "com.hchen.slx.bodian",
       "name": "波点音乐 (Bodian)",
-      "version": "1.1.0",
-      "versionCode": 110,
+      "version": "1.1.1",
+      "versionCode": 111,
       "apiVersion": 1,
       "minHostVersionCode": 100,
       "kind": "APP_HOOK",
@@ -133,13 +133,13 @@
         "DEXKIT",
         "READ_LOCAL_FILES"
       ],
-      "sha256": "54cb020f33429ed596c0baf69ee6ad2aacbd2553669eb3dbe2fba9f38ca9d9ae",
-      "sizeBytes": 51990,
+      "sha256": "2f70f015b329055802487a5e15b10d83b90a25210b20645deb8e7ff7b8c4e974",
+      "sizeBytes": 51988,
       "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/com.hchen.slx.bodian.png",
       "repoUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian",
-      "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian/releases/download/v1.1.0/com.hchen.slx.bodian-v1.1.0.slxp",
-      "updatedAt": "2026-12-29T14:55:35Z",
-      "assetId": 965699889,
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian/releases/download/v1.1.1/com.hchen.slx.bodian-v1.1.1.slxp",
+      "updatedAt": "2026-12-30T12:23:43Z",
+      "assetId": 971539594,
       "stars": 0
     },
     {
