@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "organization": "SuperLyricX-Plugins",
-  "generatedAt": "2026-12-30T11:25:08Z",
+  "generatedAt": "2026-12-30T11:57:53Z",
   "disclaimer": "All third-party plugins execute third-party code outside SuperLyricX core control. Inspect source repositories and assess risks yourself before installing.",
   "plugins": [
     {
@@ -88,8 +88,8 @@
     {
       "id": "com.yz.slx.saltplayer",
       "name": "椒盐音乐 (Salt Player)",
-      "version": "1.0.0",
-      "versionCode": 100,
+      "version": "1.0.1",
+      "versionCode": 101,
       "apiVersion": 1,
       "minHostVersionCode": 100,
       "kind": "APP_HOOK",
@@ -104,13 +104,13 @@
         "CORE_ONLINE_FETCH",
         "DEXKIT"
       ],
-      "sha256": "2d6eb0c911a374ee5e67aec928bb3b6ae94427b84d6664140fdb5241a3aa40d1",
-      "sizeBytes": 18357,
+      "sha256": "9fe741b55c07dff7ee09ec2b24189157c0803b4be40f4856b57368aae5a360b0",
+      "sizeBytes": 20753,
       "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/com.yz.slx.saltplayer.png",
       "repoUrl": "https://github.com/SuperLyricX-Plugins/com.yz.slx.saltplayer",
-      "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.yz.slx.saltplayer/releases/download/v1.0.0/com.yz.slx.saltplayer-v1.0.0.slxp",
-      "updatedAt": "2026-12-29T16:19:28Z",
-      "assetId": 966129322,
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/com.yz.slx.saltplayer/releases/download/v1.0.1/com.yz.slx.saltplayer-v1.0.1.slxp",
+      "updatedAt": "2026-12-30T11:57:33Z",
+      "assetId": 971414170,
       "stars": 0
     },
     {
