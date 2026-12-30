@@ -18,10 +18,12 @@ jobs:
   sync-index:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.12"
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
       - name: Crawl SuperLyricX-Plugins org releases & rebuild index.json
         env:
           ORG_NAME: ${{ vars.ORG_NAME || 'SuperLyricX-Plugins' }}
@@ -35,6 +37,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A index.json icons
             git commit -m "chore(index): auto-sync organization plugin releases"
+            git pull --rebase origin main
             git push
             curl -fsSL "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/index.json" >/dev/null || true
             if [ -d icons ]; then
