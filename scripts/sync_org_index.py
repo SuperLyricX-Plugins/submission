@@ -20,6 +20,7 @@ import zipfile
 
 MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
 MAX_ICON_BYTES = 256 * 1024
+MAX_CHANGELOG_CHARS = 4000
 MAX_API_VERSION = 1
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 ALLOWED_KINDS = {"APP_HOOK", "RESOLVER", "HYBRID"}
@@ -52,6 +53,7 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
     archive_sha = hashlib.sha256(raw).hexdigest()
     icon_bytes: bytes | None = None
     icon_ext: str | None = None
+    bundled_changelog = ""
 
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
@@ -93,6 +95,13 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
                     icon_bytes = raw_icon
                     icon_ext = detected
                     break
+
+            for candidate_log in ("changelog.md", "changelog.txt"):
+                if candidate_log in names:
+                    raw_log = zf.read(candidate_log).decode("utf-8", errors="replace").strip()
+                    if raw_log:
+                        bundled_changelog = raw_log[:MAX_CHANGELOG_CHARS]
+                        break
 
             manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
     except Exception as exc:
@@ -154,6 +163,8 @@ def validate_slxp_bytes(raw: bytes, expected_repo_id: str) -> tuple[dict | None,
     if icon_bytes is not None and icon_ext is not None:
         result["_iconBytes"] = icon_bytes
         result["_iconExt"] = icon_ext
+    if bundled_changelog:
+        result["_changelog"] = bundled_changelog
     return result, None
 
 
@@ -219,11 +230,17 @@ def build_org_index(
 
         asset_id = chosen_asset.get("id")
         asset_updated = chosen_asset.get("updated_at") or chosen_release.get("published_at") or ""
+        release_body = str(chosen_release.get("body") or "").strip()[:MAX_CHANGELOG_CHARS]
         prev = previous_by_id.get(name)
         if prev and prev.get("assetId") == asset_id and prev.get("updatedAt") == asset_updated:
-            # Incremental cache hit: keep verified entry without re-downloading
+            # Incremental cache hit: keep verified entry without re-downloading, while still
+            # picking up star count and edited GitHub Release notes.
             entry = dict(prev)
             entry["stars"] = int(repo.get("stargazers_count", prev.get("stars", 0)))
+            if release_body:
+                entry["changelog"] = release_body
+            elif "changelog" not in entry:
+                entry["changelog"] = ""
             prev_icon_url = str(entry.get("iconUrl", ""))
             if prev_icon_url:
                 active_icon_files.add(prev_icon_url.rsplit("/", 1)[-1])
@@ -248,6 +265,7 @@ def build_org_index(
 
         icon_bytes = validated.pop("_iconBytes", None)
         icon_ext = validated.pop("_iconExt", None)
+        bundled_changelog = validated.pop("_changelog", "")
         if isinstance(icon_bytes, (bytes, bytearray)) and isinstance(icon_ext, str):
             icon_filename = f"{name}.{icon_ext}"
             active_icon_files.add(icon_filename)
@@ -258,6 +276,7 @@ def build_org_index(
                 f"https://raw.githubusercontent.com/{org}/submission/main/icons/{icon_filename}"
             )
 
+        validated["changelog"] = bundled_changelog or release_body
         validated["repoUrl"] = repo.get("html_url", f"https://github.com/{repo.get('full_name', name)}")
         validated["downloadUrl"] = download_url
         validated["updatedAt"] = asset_updated

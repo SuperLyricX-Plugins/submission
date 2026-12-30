@@ -25,7 +25,12 @@ MINIMAL_PNG = (
 )
 
 
-def make_slxp(manifest: dict, dex: bytes = b"dex\n035\x00", icon: tuple[str, bytes] | None = None) -> bytes:
+def make_slxp(
+    manifest: dict,
+    dex: bytes = b"dex\n035\x00",
+    icon: tuple[str, bytes] | None = None,
+    changelog: str | None = None,
+) -> bytes:
     m_bytes = json.dumps(manifest).encode("utf-8")
     sum_lines = [
         f"{hashlib.sha256(m_bytes).hexdigest()}  manifest.json",
@@ -33,6 +38,9 @@ def make_slxp(manifest: dict, dex: bytes = b"dex\n035\x00", icon: tuple[str, byt
     ]
     if icon is not None:
         sum_lines.append(f"{hashlib.sha256(icon[1]).hexdigest()}  {icon[0]}")
+    if changelog is not None:
+        c_bytes = changelog.encode("utf-8")
+        sum_lines.append(f"{hashlib.sha256(c_bytes).hexdigest()}  changelog.md")
     sums = ("\n".join(sum_lines) + "\n").encode("utf-8")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
@@ -40,6 +48,8 @@ def make_slxp(manifest: dict, dex: bytes = b"dex\n035\x00", icon: tuple[str, byt
         zf.writestr("classes.dex", dex)
         if icon is not None:
             zf.writestr(icon[0], icon[1])
+        if changelog is not None:
+            zf.writestr("changelog.md", changelog.encode("utf-8"))
         zf.writestr("META-INF/SHA256SUMS", sums)
     return buf.getvalue()
 
@@ -297,6 +307,60 @@ cn.wenyu.bodian
         parsed, err4 = sync_org_index.validate_slxp_bytes(valid_pure_hook, "com.hchen.slx.bodian")
         self.assertIsNone(err4)
         self.assertEqual("APP_HOOK", parsed["kind"])
+
+    def test_sync_org_index_extracts_bundled_and_release_body_changelog(self):
+        manifest = {
+            "schemaVersion": 1,
+            "id": "com.hchen.slx.bodian",
+            "name": "Bodian",
+            "version": "1.1.2",
+            "versionCode": 112,
+            "apiVersion": 1,
+            "minHostVersionCode": 100,
+            "kind": "APP_HOOK",
+            "targetPackages": ["cn.wenyu.bodian"],
+            "entries": {"appHook": "com.hchen.slx.bodian.BodianAppHookPlugin"},
+        }
+        slxp_with_log = make_slxp(manifest, changelog="- Bundled changelog item")
+        repos = [{
+            "name": "com.hchen.slx.bodian",
+            "archived": False,
+            "private": False,
+            "topics": [],
+            "html_url": "https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian",
+            "stargazers_count": 3,
+        }]
+        releases_map = {
+            "com.hchen.slx.bodian": [{
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-30T00:00:00Z",
+                "body": "- GitHub Release body fallback",
+                "assets": [{
+                    "id": 909,
+                    "name": "bodian.slxp",
+                    "browser_download_url": "https://dl/bodian.slxp",
+                    "updated_at": "2026-12-30T00:00:00Z",
+                }],
+            }],
+        }
+        res = sync_org_index.build_org_index(
+            repos=repos,
+            previous_by_id={},
+            fetch_releases_fn=lambda n: releases_map.get(n, []),
+            download_asset_fn=lambda _u: slxp_with_log,
+        )
+        self.assertEqual("- Bundled changelog item", res[0]["changelog"])
+
+        # Incremental cache hit updates changelog when Release body is edited
+        releases_map["com.hchen.slx.bodian"][0]["body"] = "- Edited release notes"
+        res2 = sync_org_index.build_org_index(
+            repos=repos,
+            previous_by_id={"com.hchen.slx.bodian": res[0]},
+            fetch_releases_fn=lambda n: releases_map.get(n, []),
+            download_asset_fn=lambda _u: (_ for _ in ()).throw(AssertionError("should hit cache")),
+        )
+        self.assertEqual("- Edited release notes", res2[0]["changelog"])
 
 
 if __name__ == "__main__":
