@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "organization": "SuperLyricX-Plugins",
-  "generatedAt": "2026-12-31T00:16:58Z",
+  "generatedAt": "2026-12-31T01:48:21Z",
   "disclaimer": "All third-party plugins execute third-party code outside SuperLyricX core control. Inspect source repositories and assess risks yourself before installing.",
   "plugins": [
     {
@@ -35,8 +35,8 @@
     {
       "id": "io.github.whitemoon319.slx.yinli",
       "name": "QQ 音乐本地歌词（音璃）",
-      "version": "1.0.2",
-      "versionCode": 102,
+      "version": "1.3",
+      "versionCode": 130,
       "apiVersion": 1,
       "minHostVersionCode": 100,
       "kind": "HYBRID",
@@ -50,14 +50,14 @@
         "SUBMIT_LYRIC",
         "READ_LOCAL_FILES"
       ],
-      "sha256": "7b8ec849d6061d76c8794f85776fd192c102149e3a595fe46f01cca3654244cd",
-      "sizeBytes": 55282,
+      "sha256": "692e1e3ce26fbf729720ac06e5a9ba7eeeb3b967e94cd4ac4ba5c854194ee9f7",
+      "sizeBytes": 58594,
       "iconUrl": "https://raw.githubusercontent.com/SuperLyricX-Plugins/submission/main/icons/io.github.whitemoon319.slx.yinli.png",
-      "changelog": "- 插件包新增更新日志，支持在新版 SuperLyricX 中查看本次变化。GitHub 发布说明与包内日志使用同一份内容。\n- 使用重新发布的 SuperLyricX 1.0.0 插件 API 重新编译。构建时会检查当前版本的日志并校验包内文件。\n- QQ 音乐本地歌词的读取顺序、默认等待时间和权限保持不变。",
+      "changelog": "- QQ 原生歌词、音璃手动歌词或自动缓存只有逐行时间时，插件会在提交给 SuperLyricX 前估算逐字高亮。每行按已有时长分配，助词和标点稍短，句尾稍长。\n- 新增插件开关「逐行歌词估算逐字」，默认开启。已有逐字时间的歌词保持原样，关闭后仍会传递真实逐字。估算在本机完成，不改写歌词文件。\n\n**升级方法**  在 SuperLyricX 插件页更新，或本地导入 `io.github.whitemoon319.slx.yinli-v1.3.slxp`。确认插件已启用，完整重启 QQ 音乐。插件中的估算开关独立于音璃应用的同名开关。",
       "repoUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli",
-      "downloadUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli/releases/download/v1.0.2/io.github.whitemoon319.slx.yinli-v1.0.2.slxp",
-      "updatedAt": "2026-12-30T15:42:50Z",
-      "assetId": 972531661,
+      "downloadUrl": "https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli/releases/download/v1.3/io.github.whitemoon319.slx.yinli-v1.3.slxp",
+      "updatedAt": "2026-12-31T01:48:01Z",
+      "assetId": 975290710,
       "stars": 0
     },
     {
