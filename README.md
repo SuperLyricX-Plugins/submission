@@ -25,8 +25,8 @@ Official community plugin submission & zero-PR automatic index hub for [SuperLyr
 
 ### 2. 日常开发与零 PR 自动发版
 1. 直接向 `SuperLyricX-Plugins/<your.plugin.id>` 推送代码并打 Tag（例如 `git tag v1.0.0 && git push --tags`）。
-2. 仓库内置的 `.github/workflows/release.yml` 自动编译打包 `.slxp` 并发布为 GitHub Release 附件。
-3. 本仓库的 `sync-index.yml`（每 30 分钟自动巡检，或通过 `repository_dispatch` 秒级触发）会自动抓取组织内所有插件仓库的最新 Release、严格校验 `.slxp` 合法性（`manifest.id == 仓库名`、SHA-256、Zip-Slip、非空作用域等），并自动更新 `index.json` —— **无需提交任何 PR，无需等待人工合并**。
+2. 仓库内置的 `.github/workflows/release.yml` 会校验 `CHANGELOG.md` 中是否存在当前版本的更新日志，自动编译打包 `.slxp` 并发布为 GitHub Release 附件。
+3. 本仓库的 `sync-index.yml`（每 30 分钟自动巡检，或通过 `repository_dispatch` 秒级触发）会自动抓取组织内所有插件仓库的最新 Release 与更新日志、严格校验 `.slxp` 合法性（`manifest.id == 仓库名`、SHA-256、Zip-Slip、非空作用域等），并自动更新 `index.json` —— **无需提交任何 PR，无需等待人工合并**。
 
 ## 组织管理员配置与治理说明
 
